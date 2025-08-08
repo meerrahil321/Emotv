@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Emo Tv</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Variables & Global Styles */
+        :root {
+            --primary-bg: #1c1c2d;
+            --secondary-bg: #2b2d42;
+            --accent-color: #8d99ae;
+            --text-color: #ef233c;
+            --text-light: #edf2f4;
+            --glow-color: rgba(239, 35, 60, 0.7);
+            --glass-bg: rgba(28, 28, 45, 0.6);
+            --online-color: #2ecc71;
+        }
+
+        body.light-mode {
+            --primary-bg: #fefefe;
+            --secondary-bg: #f1f1f1;
+            --accent-color: #87ceeb;
+            --text-color: #ff6f61;
+            --text-light: #333;
+            --glow-color: rgba(255, 111, 97, 0.7);
+            --glass-bg: rgba(255, 255, 255, 0.6);
+            --online-color: #27ae60;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #141E30, #243B55, #e94560);
+            background-size: 400% 400%;
+            animation: gradientAnimation 15s ease infinite;
+            overflow: hidden;
+            color: var(--text-light);
+        }
+        
+        body.light-mode {
+             background: linear-gradient(135deg, #a8edea, #fed6e3, #ff6f61);
+             background-size: 400% 400%;
+             animation: gradientAnimation 15s ease infinite;
+        }
+
+        @keyframes gradientAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .app-container {
+            width: 100%;
+            height: 100vh;
+            max-width: 500px;
+            max-height: 900px;
+            background: var(--primary-bg);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .glass-effect {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .view {
+            display: none;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+            overflow-y: auto; /* Allow scrolling on long forms */
+        }
+
+        .view.active {
+            display: flex;
+            z-index: 10;
+        }
+
+        .view-from-right { transform: translateX(100%); }
+        .view-from-right.active { transform: translateX(0); }
+
+        #auth-view { z-index: 100; }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            width: 100%;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+
+        .top-bar h2, .header h2 {
+            font-size: 1.5rem;
+            color: var(--text-color);
+        }
+
+        .top-bar button, .header button {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        
+        .header {
+             display: flex;
+             align-items: center;
+             padding: 1rem;
+             border-bottom: 1px solid rgba(255,255,255,0.1);
+             flex-shrink: 0;
+        }
+        .header .back-btn { margin-right: 1rem; }
+
+        /* Auth Screen */
+        #auth-view {
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            background: var(--primary-bg);
+        }
+
+        #auth-view h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--text-color);
+            text-shadow: 0 0 10px var(--glow-color), 0 0 20px var(--glow-color);
+            margin-bottom: 2rem;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        
+        /* Forms */
+        .form {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem; /* Adjusted gap for more fields */
+        }
+        
+        .form input {
+            padding: 15px 25px; border-radius: 50px; border: 2px solid var(--accent-color);
+            background: transparent; color: var(--text-light); font-size: 1rem; outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .form input:focus { border-color: var(--text-color); box-shadow: 0 0 15px var(--glow-color); }
+
+        .form button {
+            padding: 15px; border-radius: 50px; border: none; background: var(--text-color);
+            color: #fff; font-size: 1.1rem; font-weight: 600; cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 1rem;
+        }
+
+        .form button:hover { transform: translateY(-3px); box-shadow: 0 5px 15px var(--glow-color); }
+        
+        .form-switch-link { color: var(--text-light); text-decoration: underline; cursor: pointer; text-align: center; margin-top: 1rem; }
+
+        /* Main View */
+        #main-view {
+            justify-content: space-between;
+        }
+        .content-area {
+            flex-grow: 1; display: flex; justify-content: center; align-items: center;
+            text-align: center; flex-direction: column; padding: 1rem;
+        }
+        
+        .start-chat-btn {
+            padding: 20px 40px; border-radius: 50px; border: none; background: var(--text-color);
+            color: #fff; font-size: 1.5rem; font-weight: 600; cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .start-chat-btn:hover { transform: translateY(-5px); box-shadow: 0 8px 25px var(--glow-color); }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            display: flex; justify-content: space-around; width: 100%; padding: 1rem 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.18);
+            flex-shrink: 0;
+        }
+        
+        .nav-button {
+            background: none; border: none; color: var(--accent-color); font-size: 1rem; cursor: pointer; position: relative;
+        }
+        .nav-button.active { color: var(--text-color); }
+        .badge {
+            position: absolute; top: -5px; right: -15px; background-color: red; color: white;
+            border-radius: 50%; width: 20px; height: 20px; font-size: 12px;
+            display: none; justify-content: center; align-items: center; font-weight: 600;
+        }
+        .badge.visible { display: flex; }
+
+
+        /* List Views (Friends/Chats) */
+        .list-container {
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+        .list-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--secondary-bg);
+            cursor: pointer;
+        }
+        .list-item:hover { background-color: var(--secondary-bg); }
+        .list-item .emoji { font-size: 1.5rem; margin-right: 1rem; }
+        .list-item .info { flex-grow: 1; }
+        .list-item .info .name { font-weight: 600; }
+        .list-item .info .status { font-size: 0.8rem; color: var(--accent-color); }
+        .list-item .info .status.online { color: var(--online-color); }
+        .list-item .unread-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--text-color); margin-left: auto; }
+        
+
+        /* Chat View */
+        #chat-view .chat-messages {
+            flex-grow: 1; padding: 1rem; overflow-y: auto; display: flex; flex-direction: column-reverse; gap: 1rem;
+        }
+        .message-bubble { max-width: 75%; padding: 10px 15px; border-radius: 20px; word-wrap: break-word; }
+        .message-bubble.sent { align-self: flex-end; background: var(--text-color); color: #fff; border-bottom-right-radius: 5px; }
+        .message-bubble.received { align-self: flex-start; background: var(--secondary-bg); color: var(--text-light); border-bottom-left-radius: 5px; }
+
+        #chat-view .chat-input-area {
+            display: flex; padding: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.18); flex-shrink: 0;
+        }
+        #chat-view #message-input {
+            flex-grow: 1; padding: 10px 15px; border-radius: 20px; border: 2px solid var(--accent-color);
+            background: transparent; color: var(--text-light); outline: none;
+        }
+        #chat-view #send-message-btn {
+            background: var(--text-color); color: #fff; border: none; padding: 10px 20px;
+            border-radius: 20px; margin-left: 10px; cursor: pointer;
+        }
+        
+        /* Video Chat View */
+        #video-view { background: #000; }
+        #remote-video { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; }
+        #local-video-container {
+            position: absolute; bottom: 150px; right: 20px; width: 100px; height: 133px;
+            border: 2px solid var(--text-color); border-radius: 10px; overflow: hidden; cursor: move; z-index: 110;
+        }
+        #local-video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+        
+        .video-controls {
+            position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%);
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; z-index: 120;
+        }
+        .video-controls button {
+            padding: 10px 15px; border-radius: 50px; border: none; font-size: 0.9rem;
+            font-weight: 600; cursor: pointer; transition: transform 0.2s; background: var(--glass-bg); color: var(--text-light);
+        }
+        #end-video-btn { background: var(--text-color); color: #fff; }
+        
+        .stranger-status {
+            position: absolute; top: 20px; left: 50%; transform: translateX(-50%); color: #fff;
+            background: rgba(0,0,0,0.5); padding: 5px 15px; border-radius: 10px; z-index: 120;
+        }
+        
+        /* Video Chat Text Overlay */
+        #video-chat-overlay {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 60%;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            z-index: 130; display: flex; flex-direction: column; justify-content: flex-end;
+            transform: translateY(100%); transition: transform 0.3s ease-in-out;
+        }
+        #video-chat-overlay.active { transform: translateY(0); }
+        #video-chat-messages {
+            flex-grow: 1; padding: 1rem; overflow-y: auto; display: flex;
+            flex-direction: column; gap: 0.5rem; color: #fff;
+        }
+        #video-chat-messages .message-bubble { font-size: 0.9rem; }
+        #video-chat-input-area { display: flex; padding: 1rem; flex-shrink: 0; }
+        #video-chat-input { flex-grow: 1; padding: 10px; border-radius: 20px; border: none; outline: none; }
+        #video-chat-send { background: var(--text-color); color: #fff; border: none; padding: 0 15px; border-radius: 20px; margin-left: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Auth View -->
+        <div id="auth-view" class="view active">
+            <h1>Emo Tv</h1>
+            <!-- Login Form -->
+            <form id="login-form" class="form">
+                <input type="email" id="login-email" placeholder="Email" required>
+                <input type="password" id="login-password" placeholder="Password" required>
+                <button type="submit">Login</button>
+                <p class="form-switch-link" id="show-signup">Don't have an account? Sign Up</p>
+            </form>
+            <!-- Signup Form -->
+            <form id="signup-form" class="form" style="display: none;">
+                <input type="text" id="signup-name" placeholder="Name" required>
+                <input type="text" id="signup-emoji" placeholder="Your Emoji (e.g., 😊)" maxlength="2" required>
+                <input type="email" id="signup-email" placeholder="Email" required>
+                <input type="password" id="signup-password" placeholder="Password (min. 6 chars)" required>
+                <input type="password" id="signup-password-reenter" placeholder="Re-enter Password" required>
+                <button type="submit">Sign Up</button>
+                <p class="form-switch-link" id="show-login">Already have an account? Login</p>
+            </form>
+        </div>
+
+        <!-- Main Content (Wrapper for bottom nav views) -->
+        <div id="main-content" class="view">
+            <div id="home-view" class="view active">
+                <div class="top-bar glass-effect">
+                    <button id="menu-btn">Menu</button>
+                    <h2>Emo Tv</h2>
+                    <button id="theme-toggle-btn">Theme</button>
+                </div>
+                <div class="content-area">
+                    <button id="start-video-chat-btn" class="start-chat-btn">Start Chat</button>
+                </div>
+            </div>
+
+            <div id="chats-list-view" class="view">
+                 <div class="header glass-effect"><h2>Chats</h2></div>
+                 <div class="list-container" id="chats-list-container"></div>
+            </div>
+
+            <div id="friends-list-view" class="view">
+                 <div class="header glass-effect"><h2>Friends</h2></div>
+                 <div class="list-container" id="friends-list-container"></div>
+            </div>
+
+            <div class="bottom-nav glass-effect">
+                <button data-view="home-view" class="nav-button active">Home</button>
+                <button data-view="chats-list-view" class="nav-button">
+                    Chats
+                    <span id="chats-badge" class="badge">0</span>
+                </button>
+                <button data-view="friends-list-view" class="nav-button">Friends</button>
+            </div>
+        </div>
+
+        <!-- Individual Chat View -->
+        <div id="chat-view" class="view view-from-right">
+            <div class="header glass-effect">
+                <button class="back-btn">Back</button>
+                <h2 id="chat-header-name">Friend</h2>
+            </div>
+            <div class="chat-messages" id="chat-messages-container"></div>
+            <div class="chat-input-area glass-effect">
+                <input type="text" id="message-input" placeholder="Type a message...">
+                <button id="send-message-btn">Send</button>
+            </div>
+        </div>
+        
+        <!-- Video Chat View -->
+        <div id="video-view" class="view view-from-right">
+            <video id="remote-video" autoplay playsinline></video>
+            <div id="local-video-container">
+                <video id="local-video" autoplay playsinline muted></video>
+            </div>
+            <div class="stranger-status">
+                <span id="video-partner-id">omg-xxxx</span>
+            </div>
+            <div class="video-controls">
+                <button id="add-friend-btn">Add Friend</button>
+                <button id="block-user-btn">Block</button>
+                <button id="toggle-chat-btn">Text Chat</button>
+                <button id="next-video-btn">Next</button>
+                <button id="end-video-btn">End</button>
+            </div>
+            <div id="video-chat-overlay">
+                <div id="video-chat-messages"></div>
+                <div id="video-chat-input-area">
+                    <input type="text" id="video-chat-input" placeholder="Say hi...">
+                    <button id="video-chat-send">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Audio Tones -->
+    <audio id="message-tone" src="https://firebasestorage.googleapis.com/v0/b/sky-tv-556de.appspot.com/o/message.mp3?alt=media&token=f8a9e048-2b23-4e47-8ac9-12c823f7336d"></audio>
+    <audio id="ringtone" src="https://firebasestorage.googleapis.com/v0/b/sky-tv-556de.appspot.com/o/ring.mp3?alt=media&token=853874f6-82e1-4b13-a4c3-847b3662ad7c"></audio>
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        // --- Firebase Configuration ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyD_qmb8unkgOflNCDXPMhm9JvaLMaFS3VA",
+            authDomain: "sky-tv-556de.firebaseapp.com",
+            databaseURL: "https://sky-tv-556de-default-rtdb.firebaseio.com",
+            projectId: "sky-tv-556de",
+            storageBucket: "sky-tv-556de.appspot.com",
+            messagingSenderId: "975173857575",
+            appId: "1:975173857575:web:192b0b988fdbafb048f902"
+        };
+
+        // Initialize App
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
+
+        // --- Global State ---
+        let currentUser = null;
+        let localStream = null;
+        let peerConnection = null;
+        let currentChatPartner = { uid: null, callId: null };
+        let activeListeners = {}; // To manage and clean up Firebase listeners
+        let lastMainContentView = 'home-view'; // For proper "Back" button navigation
+
+        // --- DOM Elements ---
+        const $ = (selector) => document.querySelector(selector);
+        const $$ = (selector) => document.querySelectorAll(selector);
+
+        // --- Utility Functions ---
+        const showView = (viewId) => {
+            $$('.view').forEach(v => v.classList.remove('active'));
+            $('#' + viewId)?.classList.add('active');
+        };
+
+        const showMainContentView = (viewId) => {
+            $$('#main-content .view').forEach(v => v.classList.remove('active'));
+            $('#' + viewId)?.classList.add('active');
+            $$('.nav-button').forEach(b => b.classList.toggle('active', b.dataset.view === viewId));
+        };
+        
+        const attachListener = (ref, event, callback) => {
+            const path = ref.path.toString() + '|' + event;
+            if (activeListeners[path]) ref.off(event, activeListeners[path].callback); // Detach old listener if exists
+            ref.on(event, callback);
+            activeListeners[path] = { ref, event, callback };
+        };
+
+        const detachAllListeners = () => {
+            Object.values(activeListeners).forEach(({ ref, event, callback }) => ref.off(event, callback));
+            activeListeners = {};
+        };
+        
+        // --- Event Listeners Setup ---
+        const setupEventListeners = () => {
+            // Auth
+            $('#show-signup').addEventListener('click', () => { $('#login-form').style.display = 'none'; $('#signup-form').style.display = 'block'; });
+            $('#show-login').addEventListener('click', () => { $('#signup-form').style.display = 'none'; $('#login-form').style.display = 'block'; });
+            $('#signup-form').addEventListener('submit', handleSignup);
+            $('#login-form').addEventListener('submit', handleLogin);
+            $('#theme-toggle-btn').addEventListener('click', toggleTheme);
+
+            // Navigation
+            $$('.nav-button').forEach(b => b.addEventListener('click', () => {
+                const viewId = b.dataset.view;
+                lastMainContentView = viewId; // <<-- Set last view state
+                showMainContentView(viewId);
+            }));
+            $$('.back-btn').forEach(b => b.addEventListener('click', goBackToMainContent)); // <<-- Use new back function
+            
+            // Core Actions
+            $('#start-video-chat-btn').addEventListener('click', findMatch);
+            $('#end-video-btn').addEventListener('click', () => endCall(true));
+            $('#next-video-btn').addEventListener('click', findMatch);
+            $('#add-friend-btn').addEventListener('click', addFriend);
+            $('#block-user-btn').addEventListener('click', blockUser);
+            
+            // Video Chat UI
+            $('#toggle-chat-btn').addEventListener('click', () => $('#video-chat-overlay').classList.toggle('active'));
+            $('#video-chat-send').addEventListener('click', sendVideoChatMessage);
+            $('#video-chat-input').addEventListener('keypress', (e) => e.key === 'Enter' && sendVideoChatMessage());
+
+            // Persistent Chat UI
+            $('#send-message-btn').addEventListener('click', sendPersistentChatMessage);
+            $('#message-input').addEventListener('keypress', (e) => e.key === 'Enter' && sendPersistentChatMessage());
+        };
+        
+        // --- Authentication & Profile ---
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                currentUser = user;
+                db.ref('.info/connected').on('value', snapshot => {
+                    if (snapshot.val()) {
+                        const userStatusRef = db.ref(`/users/${user.uid}/status`);
+                        userStatusRef.onDisconnect().set('offline').then(() => userStatusRef.set('online'));
+                    }
+                });
+                initializeAppUI();
+            } else {
+                currentUser = null;
+                detachAllListeners();
+                showView('auth-view');
+            }
+        });
+        
+        function handleSignup(e) { 
+            e.preventDefault(); 
+            const name = $('#signup-name').value.trim();
+            const emoji = $('#signup-emoji').value.trim();
+            const email = $('#signup-email').value;
+            const password = $('#signup-password').value;
+            const rePassword = $('#signup-password-reenter').value;
+
+            if (!name || !emoji || !email || !password || !rePassword) return alert('Please fill all fields.');
+            if (password !== rePassword) return alert('Passwords do not match.');
+            if (password.length < 6) return alert('Password must be at least 6 characters long.');
+            if (emoji.length > 2) return alert('Please use a single emoji.');
+            
+            auth.createUserWithEmailAndPassword(email, password)
+                .then(userCredential => {
+                    const user = userCredential.user;
+                    return db.ref(`users/${user.uid}`).set({
+                        name, emoji, status: 'online', userId: `emo-${Math.random().toString(36).substr(2, 4)}`
+                    });
+                })
+                .catch(err => alert(err.message));
+        }
+
+        function handleLogin(e) { 
+            e.preventDefault(); 
+            auth.signInWithEmailAndPassword($('#login-email').value, $('#login-password').value)
+               .catch(err => alert(err.message)); 
+        }
+
+        function initializeAppUI() {
+            showView('main-content');
+            showMainContentView('home-view');
+            loadFriends();
+            loadChats();
+            listenForUnreadMessages();
+        }
+
+        // --- Navigation ---
+        function goBackToMainContent() {
+            cleanupChatView(); // Clean up the view we are leaving
+            showView('main-content');
+            showMainContentView(lastMainContentView); // Restore the last active tab
+        }
+
+        // --- Theme ---
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            localStorage.setItem('theme', document.body.classList.contains('light-mode') ? 'light' : 'dark');
+        }
+        (function loadTheme() {
+            if (localStorage.getItem('theme') === 'light') document.body.classList.add('light-mode');
+        })();
+
+        // --- Matching & WebRTC ---
+        async function findMatch() {
+            await endCall(false);
+            showView('video-view');
+            $('#video-partner-id').textContent = 'Searching...';
+            $('#add-friend-btn').style.display = 'none';
+            $('#block-user-btn').style.display = 'none';
+
+            await setupLocalMedia();
+            if (!localStream) return alert("Camera/Mic access is required.");
+
+            const blockedUsersRef = db.ref(`blocked/${currentUser.uid}`);
+            const blockedSnapshot = await blockedUsersRef.once('value');
+            const blockedUids = blockedSnapshot.exists() ? Object.keys(blockedSnapshot.val()) : [];
+
+            const queueRef = db.ref('randomQueue');
+            const myQueueRef = queueRef.push(currentUser.uid);
+            myQueueRef.onDisconnect().remove();
+
+            queueRef.on('value', async (snapshot) => {
+                const queue = snapshot.val();
+                if (!queue) return;
+
+                const potentialPartners = Object.entries(queue).filter(([key, uid]) => uid !== currentUser.uid && !blockedUids.includes(uid));
+
+                if (potentialPartners.length > 0) {
+                    queueRef.off();
+                    myQueueRef.remove();
+                    const [partnerKey, partnerUid] = potentialPartners[0];
+                    queueRef.child(partnerKey).remove();
+
+                    currentChatPartner.uid = partnerUid;
+                    const callId = db.ref('calls').push().key;
+                    currentChatPartner.callId = callId;
+                    
+                    db.ref(`users/${partnerUid}/userId`).once('value', nameSnap => {
+                        $('#video-partner-id').textContent = nameSnap.val() || 'Stranger';
+                    });
+                    $('#add-friend-btn').style.display = 'inline-block';
+                    $('#block-user-btn').style.display = 'inline-block';
+
+                    await setupConnection(partnerUid, callId, currentUser.uid > partnerUid);
+                    listenForVideoChatMessages(callId);
+                }
+            });
+        }
+        
+        async function setupConnection(partnerUid, callId, isCaller) {
+            peerConnection = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+            localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+            
+            peerConnection.ontrack = event => { $('#remote-video').srcObject = event.streams[0]; };
+            
+            const iceRef = db.ref(`iceCandidates/${callId}`);
+            peerConnection.onicecandidate = e => e.candidate && iceRef.child(currentUser.uid).push(e.candidate.toJSON());
+            attachListener(iceRef.child(partnerUid), 'child_added', snap => peerConnection.addCandidate(new RTCIceCandidate(snap.val())));
+            
+            const callRef = db.ref(`calls/${callId}`);
+            if (isCaller) {
+                const offer = await peerConnection.createOffer();
+                await peerConnection.setLocalDescription(offer);
+                callRef.set({ [currentUser.uid]: { sdp: offer } });
+
+                attachListener(callRef, 'value', async snap => {
+                    const data = snap.val();
+                    if (data?.[partnerUid] && !peerConnection.currentRemoteDescription) {
+                        await peerConnection.setRemoteDescription(data[partnerUid].sdp);
+                    }
+                });
+            } else {
+                attachListener(callRef, 'value', async snap => {
+                    const data = snap.val();
+                    if (data?.[currentUser.uid] && !peerConnection.currentRemoteDescription) {
+                        await peerConnection.setRemoteDescription(data[currentUser.uid].sdp);
+                        const answer = await peerConnection.createAnswer();
+                        await peerConnection.setLocalDescription(answer);
+                        callRef.update({ [currentUser.uid]: { sdp: answer } });
+                    }
+                });
+            }
+        }
+        
+        async function setupLocalMedia() {
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                $('#local-video').srcObject = localStream;
+            } catch (error) { console.error("Media Error:", error); localStream = null; }
+        }
+
+        async function endCall(shouldShowMainView) {
+            detachAllListeners();
+            if (localStream) localStream.getTracks().forEach(t => t.stop());
+            if (peerConnection) peerConnection.close();
+            
+            if (currentChatPartner.callId) {
+                db.ref(`calls/${currentChatPartner.callId}`).remove();
+                db.ref(`iceCandidates/${currentChatPartner.callId}`).remove();
+            }
+
+            localStream = null;
+            peerConnection = null;
+            currentChatPartner = { uid: null, callId: null };
+            $('#video-chat-messages').innerHTML = '';
+            $('#remote-video').srcObject = null;
+            $('#local-video').srcObject = null;
+
+            if (shouldShowMainView) {
+                showView('main-content');
+                showMainContentView('home-view');
+            }
+        }
+
+        // --- Friend & Block System ---
+        function addFriend() {
+            if (!currentChatPartner.uid) return;
+            const friendUid = currentChatPartner.uid;
+            const updates = {};
+            updates[`/friends/${currentUser.uid}/${friendUid}`] = true;
+            updates[`/friends/${friendUid}/${currentUser.uid}`] = true;
+            db.ref().update(updates).then(() => {
+                alert('Friend added!');
+                $('#add-friend-btn').style.display = 'none';
+            });
+        }
+        
+        function blockUser() {
+            if (!currentChatPartner.uid) return;
+            db.ref(`blocked/${currentUser.uid}/${currentChatPartner.uid}`).set(true).then(() => {
+                alert('User blocked. You will not be matched with them again.');
+                findMatch(); // Immediately find a new match
+            });
+        }
+
+        // --- Chat Functionality ---
+        function sendVideoChatMessage() {
+            const text = $('#video-chat-input').value.trim();
+            if (!text || !currentChatPartner.callId) return;
+            const chatRef = db.ref(`chats/${currentChatPartner.callId}/messages`);
+            chatRef.push({ text, senderUid: currentUser.uid, timestamp: firebase.database.ServerValue.TIMESTAMP });
+            $('#video-chat-input').value = '';
+        }
+
+        function listenForVideoChatMessages(callId) {
+            const messagesRef = db.ref(`chats/${callId}/messages`).orderByChild('timestamp').limitToLast(50);
+            attachListener(messagesRef, 'child_added', snapshot => {
+                const { text, senderUid } = snapshot.val();
+                const bubble = document.createElement('div');
+                bubble.textContent = text;
+                bubble.classList.add('message-bubble', senderUid === currentUser.uid ? 'sent' : 'received');
+                $('#video-chat-messages').appendChild(bubble);
+                $('#video-chat-messages').scrollTop = $('#video-chat-messages').scrollHeight;
+                if (senderUid !== currentUser.uid) $('#message-tone').play();
+            });
+        }
+        
+        // --- Persistent Friends/Chats Lists ---
+        function loadFriends() {
+            const friendsRef = db.ref(`friends/${currentUser.uid}`);
+            attachListener(friendsRef, 'value', snapshot => {
+                const container = $('#friends-list-container');
+                container.innerHTML = '';
+                if (!snapshot.exists()) {
+                    container.innerHTML = '<p style="text-align:center; padding: 2rem;">Add friends from your chats!</p>';
+                    return;
+                }
+                snapshot.forEach(friendSnap => {
+                    const friendUid = friendSnap.key;
+                    db.ref(`users/${friendUid}`).once('value', userSnap => {
+                        if (!userSnap.exists()) return; // Friend's account might be deleted
+                        const { name, emoji, status } = userSnap.val();
+                        const item = document.createElement('div');
+                        item.className = 'list-item';
+                        item.dataset.uid = friendUid;
+                        item.innerHTML = `
+                            <div class="emoji">${emoji}</div>
+                            <div class="info">
+                                <div class="name">${name}</div>
+                                <div class="status ${status === 'online' ? 'online' : ''}">${status}</div>
+                            </div>
+                        `;
+                        item.addEventListener('click', () => openChatWithFriend(friendUid, name));
+                        container.appendChild(item);
+                    });
+                });
+            });
+        }
+
+        function loadChats() {
+            // This function remains for future expansion; current chat access is via the friends list.
+        }
+        
+        function cleanupChatView() {
+            if (currentChatPartner.callId) {
+                const messagesRef = db.ref(`chats/${currentChatPartner.callId}/messages`);
+                messagesRef.off(); // Detach all listeners from this specific chat path.
+            }
+            currentChatPartner = { uid: null, callId: null };
+            $('#chat-messages-container').innerHTML = '';
+        }
+
+        async function openChatWithFriend(friendUid, friendName) {
+            cleanupChatView(); // Clean up any previous chat view state
+            let chatId = [currentUser.uid, friendUid].sort().join('_'); // Create a consistent chat ID
+            currentChatPartner = { uid: friendUid, callId: chatId };
+
+            $('#chat-header-name').textContent = friendName;
+            $('#chat-messages-container').innerHTML = ''; // Clear previous messages
+            showView('chat-view');
+
+            const messagesRef = db.ref(`chats/${chatId}/messages`).orderByChild('timestamp').limitToLast(100);
+            attachListener(messagesRef, 'child_added', snapshot => {
+                const { text, senderUid } = snapshot.val();
+                const bubble = document.createElement('div');
+                bubble.textContent = text;
+                bubble.classList.add('message-bubble', senderUid === currentUser.uid ? 'sent' : 'received');
+                $('#chat-messages-container').prepend(bubble); // Prepend for correct order
+            });
+
+            // Clear unread count when opening chat
+            db.ref(`unreadCounts/${currentUser.uid}/${chatId}`).remove();
+        }
+        
+        function sendPersistentChatMessage() {
+            const text = $('#message-input').value.trim();
+            if (!text || !currentChatPartner.callId) return;
+
+            const chatRef = db.ref(`chats/${currentChatPartner.callId}/messages`);
+            chatRef.push({ text, senderUid: currentUser.uid, timestamp: firebase.database.ServerValue.TIMESTAMP });
+            
+            // Set unread count for the other user
+            db.ref(`unreadCounts/${currentChatPartner.uid}/${currentChatPartner.callId}`).transaction(count => (count || 0) + 1);
+
+            $('#message-input').value = '';
+        }
+
+        function listenForUnreadMessages() {
+            const unreadRef = db.ref(`unreadCounts/${currentUser.uid}`);
+            attachListener(unreadRef, 'value', snapshot => {
+                let totalUnread = 0;
+                if(snapshot.exists()) {
+                    snapshot.forEach(chatSnap => {
+                        totalUnread += chatSnap.val();
+                    });
+                }
+                const badge = $('#chats-badge');
+                badge.textContent = totalUnread;
+                badge.classList.toggle('visible', totalUnread > 0);
+            });
+        }
+        
+        // --- Drag and Drop for Local Video ---
+        let dragState = { isDragging: false, initialX: 0, initialY: 0, xOffset: 0, yOffset: 0 };
+        const localVideoContainer = $('#local-video-container');
+        localVideoContainer.addEventListener("mousedown", dragStart);
+        localVideoContainer.addEventListener("mouseup", dragEnd);
+        localVideoContainer.addEventListener("mousemove", drag);
+        localVideoContainer.addEventListener("touchstart", dragStart, {passive: false});
+        localVideoContainer.addEventListener("touchend", dragEnd, {passive: false});
+        localVideoContainer.addEventListener("touchmove", drag, {passive: false});
+
+        function dragStart(e) {
+            dragState.isDragging = true;
+            if (e.type === "touchstart") {
+                dragState.initialX = e.touches[0].clientX - dragState.xOffset;
+                dragState.initialY = e.touches[0].clientY - dragState.yOffset;
+            } else {
+                dragState.initialX = e.clientX - dragState.xOffset;
+                dragState.initialY = e.clientY - dragState.yOffset;
+            }
+        }
+        function dragEnd() { dragState.isDragging = false; }
+        function drag(e) {
+            if (dragState.isDragging) {
+                e.preventDefault();
+                let currentX = (e.type === "touchmove") ? e.touches[0].clientX : e.clientX;
+                let currentY = (e.type === "touchmove") ? e.touches[0].clientY : e.clientY;
+                dragState.xOffset = currentX - dragState.initialX;
+                dragState.yOffset = currentY - dragState.initialY;
+                localVideoContainer.style.transform = `translate3d(${dragState.xOffset}px, ${dragState.yOffset}px, 0)`;
+            }
+        }
+
+        // --- Start App ---
+        setupEventListeners();
+    </script>
+</body>
+</html>
